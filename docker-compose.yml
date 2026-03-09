@@ -1,0 +1,88 @@
+version: '3.9'
+
+services:
+  # ── Keycloak SSO ─────────────────────────────────────────────────────
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: helo-keycloak
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HTTP_PORT: 8080
+    command: start-dev
+    ports:
+      - "8080:8080"
+    networks:
+      - helo-network
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/8080"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ── API Gateway ──────────────────────────────────────────────────────
+  gateway:
+    build:
+      context: .
+      dockerfile: apps/gateway/Dockerfile
+    container_name: helo-gateway
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: 4000
+      NODE_ENV: production
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_REALM: helo
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    networks:
+      - helo-network
+
+  # ── Host Application ────────────────────────────────────────────────
+  host:
+    build:
+      context: .
+      dockerfile: apps/host/Dockerfile
+    container_name: helo-host
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_GATEWAY_URL: http://gateway:4000
+      NEXT_PUBLIC_KEYCLOAK_URL: http://keycloak:8080
+    depends_on:
+      - gateway
+      - clarity
+      - broadcast
+    networks:
+      - helo-network
+
+  # ── Clarity Micro-Frontend ──────────────────────────────────────────
+  clarity:
+    build:
+      context: .
+      dockerfile: apps/clarity/Dockerfile
+    container_name: helo-clarity
+    ports:
+      - "3001:3001"
+    environment:
+      NEXT_PUBLIC_GATEWAY_URL: http://gateway:4000
+    networks:
+      - helo-network
+
+  # ── Broadcast Micro-Frontend ────────────────────────────────────────
+  broadcast:
+    build:
+      context: .
+      dockerfile: apps/broadcast/Dockerfile
+    container_name: helo-broadcast
+    ports:
+      - "3002:3002"
+    environment:
+      NEXT_PUBLIC_GATEWAY_URL: http://gateway:4000
+    networks:
+      - helo-network
+
+networks:
+  helo-network:
+    driver: bridge
