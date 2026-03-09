@@ -22,11 +22,9 @@ Before you begin, ensure you have installed:
 First, clone the repository to your local machine:
 
 ```bash
-git clone https://github.com/your-org/helo-platform.git
-cd helo-platform
+git clone https://github.com/JamesSwarge/unified-app-demo.git
+cd unified-app-demo
 ```
-
-*(Note: Replace the URL with the actual Git repository URL).*
 
 ---
 
