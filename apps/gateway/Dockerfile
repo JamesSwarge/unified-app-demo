@@ -1,15 +1,18 @@
 FROM node:20-alpine AS base
 
-# Gateway Dockerfile
 WORKDIR /app
 
-COPY apps/gateway/package.json ./
-RUN npm install --omit=dev
+# Install dependencies for the entire workspace
+COPY package.json package-lock.json turbo.json ./
+COPY packages/ ./packages/
+COPY apps/gateway/ ./apps/gateway/
 
-COPY apps/gateway/ ./
+RUN npm install
 
-RUN npx tsc
+# Build the TS files for Gateway
+RUN npx tsc -p apps/gateway/tsconfig.json
 
 EXPOSE 4000
 
-CMD ["node", "dist/index.js"]
+# Start the gateway
+CMD ["node", "apps/gateway/dist/index.js"]
