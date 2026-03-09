@@ -145,18 +145,18 @@ The platform uses **Keycloak** for centralized SSO via OpenID Connect / OAuth2.
 
 ---
 
-## 🔗 Module Federation
+## 🔗 Iframe-Based Module Federation
 
-The Host application uses **Module Federation** to dynamically load remote applications:
+Due to the architectural constraints of Next.js 16 App Router (React Server Components), the Host application uses **Iframe-based Module Federation** via a `MFEShell` wrapper to dynamically load remote applications in a perfectly sandboxed environment:
 
-- **Clarity** exposes: `./Dashboard`, `./Reports`, `./Settings`
-- **Broadcast** exposes: `./Dashboard`, `./Archive`, `./Channels`
-
-Shared dependencies (`react`, `react-dom`) run in **singleton mode**.
+- **Clarity** resolves to: `http://localhost:3001/?embedded=true`
+- **Broadcast** resolves to: `http://localhost:3002/?embedded=true`
 
 Each remote app supports **two modes**:
-- **Standalone** — Full layout with its own sidebar (direct access via its port)
-- **Embedded** — Content-only mode when loaded inside the Host
+- **Standalone Mode** — Renders its full layout with its own sidebar (e.g. direct access via `http://localhost:3001`).
+- **Embedded Mode** — Detects the `?embedded=true` query and sheds its UI chrome to render seamlessly within the Host platform.
+
+Cross-application communication is handled robustly via the `@helo/platform-events` CustomEvent bus.
 
 ---
 

@@ -79,39 +79,40 @@ sequenceDiagram
 
 ---
 
-## Module Federation Architecture
+## Iframe-Based Module Federation Architecture
 
 ```mermaid
 graph LR
     subgraph "Host (Shell)"
         HL["Host Layout"]
-        HR["Host Router"]
+        HR["Host Router / Auth Guard"]
         HS["Host Sidebar"]
+        MFE["MFEShell (Iframe Loader)"]
     end
 
-    subgraph "Clarity Remote"
-        CD["./Dashboard"]
-        CR["./Reports"]
-        CS["./Settings"]
+    subgraph "Clarity Remote (:3001)"
+        CD["/?embedded=true"]
+        CR["/reports?embedded=true"]
+        CS["/settings?embedded=true"]
     end
 
-    subgraph "Broadcast Remote"
-        BD["./Dashboard"]
-        BA["./Archive"]
-        BCH["./Channels"]
+    subgraph "Broadcast Remote (:3002)"
+        BD["/?embedded=true"]
+        BA["/archive?embedded=true"]
+        BCH["/channels?embedded=true"]
     end
 
-    HR --> CD
-    HR --> CR
-    HR --> CS
-    HR --> BD
-    HR --> BA
-    HR --> BCH
+    HR --> MFE
+    MFE --> CD
+    MFE --> CR
+    MFE --> CS
+    MFE --> BD
+    MFE --> BA
+    MFE --> BCH
 ```
 
-### Shared Dependencies (Singleton Mode)
-- `react` — shared across all apps
-- `react-dom` — shared across all apps
+### Next.js 16 Integration Strategy
+Due to Next.js 16 App Router constraints, the platform uses an **Iframe-based** approach wrapped in React Error Boundaries (`MFEShell`) instead of Webpack MF. The `?embedded=true` flag signals the remotes to hide their native sidebars.
 
 ---
 

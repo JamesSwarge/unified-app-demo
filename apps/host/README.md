@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Host Platform Shell
 
-## Getting Started
+> **The root container and authentication gateway for the Helo micro-frontend platform.**
 
-First, run the development server:
+This is the primary Next.js 16 Host application orchestrating the entire micro-frontend ecosystem.
+
+## 🚀 Running the App
+
+It is strongly recommended to run this app through the Turborepo root pipeline (`npm run dev:apps`) so the remote applications are available on their respective ports.
+
+To start it individually:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+It will be accessible at: `http://localhost:3000`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🏗️ Architecture Role
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The Host application is responsible for:
+1. **SSO Authentication Gate**: Enforces enterprise security via the `/login` route utilizing `@helo/auth-sdk`.
+2. **Universal Shell**: Provides the global Sidebar, Header, dynamic user profiles, and seamless navigation.
+3. **Iframe-based Module Federation (`MFEShell`)**: Uses a robust Error-Boundaried iframe component to securely load and sandbox the `Clarity` and `Broadcast` remote micro-frontends via `?embedded=true`.
+4. **Deep-linking Proxies**: Maps the platform route URLs to their respective downstream MFE addresses (e.g., mapping `/broadcast/archive` to `localhost:3002/archive?embedded=true`).
 
-## Learn More
+## 📚 Shared Packages
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This app highly utilizes the following internal packages:
+- `@helo/shared-ui` (Design Tokens & Glassmorphism styles)
+- `@helo/auth-sdk` (AuthProvider Context & Session Guard)
+- `@helo/platform-events` (Triggering Global Theme/Logout events)
+- `@helo/config` 

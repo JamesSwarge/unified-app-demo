@@ -34,7 +34,7 @@ To ensure DRY (Don't Repeat Yourself) principles across all micro-frontends, we 
 
 ### 3. `@helo/auth-sdk`
    - Built a React Context Provider and a `useAuth()` hook to manage global authentication state.
-   - For the POC, we mocked the Keycloak SSO flow, automatically returning a fake JWT token and a demo user profile ("John Henderson").
+   - For the POC, we mocked the Keycloak SSO flow, creating a robust local form-validator (`admin/admin`) returning a fake JWT token and a demo user profile ("John Henderson").
    - It is architected so that replacing the mock functions with real `keycloak-js` methods requires minimal changes.
 
 ### 4. `@helo/api-sdk`
